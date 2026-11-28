@@ -17,7 +17,7 @@ const CONFIG = {
   /* ---------- WHATSAPP ---------- */
   whatsapp: {
     countryCode: "91",
-    number: "8921706042",                       // 10-digit number, no spaces or +
+    number: "8075002710",                       // 10-digit number, no spaces or +
     message: "Hi Visualfilms, I'd like to talk about a video editing project"  // pre-filled chat message
   },
 
@@ -177,7 +177,7 @@ const CONFIG = {
     title: "Got a story to tell? Let's shoot or cut it.",
     text: "Message us on WhatsApp — no obligation.",
     email: "visualfilms111@gmail.com",
-    showNumber: true                            // shows "WhatsApp: +91 89217 06042" under the button
+    showNumber: true                            // shows "WhatsApp: +91 80750 02710" under the button
   }
 };
 </script>
@@ -338,7 +338,6 @@ const CONFIG = {
   .logo-for-light{ display:none; }
   :root[data-theme="light"] .logo-for-dark{ display:none; }
   :root[data-theme="light"] .logo-for-light{ display:block; }
-  .hero-logo{ height:84px; width:auto; margin-bottom:26px; }
   .foot-logo{ height:36px; width:auto; }
   .contact-mail{ color:var(--cream); text-decoration:none; border-bottom:1px solid var(--gold); padding-bottom:1px; }
   .contact-mail:hover{ color:var(--gold); }
@@ -823,7 +822,6 @@ const CONFIG = {
       <span class="sound-toggle-label">Tap for sound</span>
     </button>
     <div class="wrap">
-      <img class="hero-logo" src="media/logo-white.png" alt="Visualfilms logo">
       <div class="eyebrow-line">
         <span class="rec-dot" aria-hidden="true"></span>
         <span data-cfg="hero.eyebrow"></span>
@@ -991,14 +989,30 @@ const CONFIG = {
     var s = document.createElement('source'); s.src = C.hero.video; s.type = 'video/mp4';
     video.appendChild(s);
     video.addEventListener('error', fallback, true);
-    btn.addEventListener('click', function(){
-      video.muted = !video.muted;
+    function sync(){
       var un = !video.muted;
       btn.classList.toggle('is-unmuted', un);
       btn.setAttribute('aria-pressed', String(un));
       btn.setAttribute('aria-label', un ? 'Turn sound off' : 'Turn sound on');
       btn.querySelector('.sound-toggle-label').textContent = un ? 'Sound on' : 'Tap for sound';
-    });
+    }
+    btn.addEventListener('click', function(e){ e.stopPropagation(); video.muted = !video.muted; video.play().catch(function(){}); sync(); });
+
+    // Sound ON at load. Browsers block unmuted autoplay, so: try unmuted first;
+    // if blocked, start muted and switch the sound on at the visitor's first tap / click / scroll / key.
+    video.muted = false; video.volume = 1;
+    var p = video.play();
+    function armFirstGesture(){
+      video.muted = true; video.play().catch(function(){}); sync();
+      var evs = ['pointerdown','touchstart','keydown','wheel','scroll'];
+      function unlock(){
+        evs.forEach(function(ev){ window.removeEventListener(ev, unlock, true); });
+        video.muted = false; video.volume = 1;
+        video.play().then(sync).catch(function(){ video.muted = true; sync(); });
+      }
+      evs.forEach(function(ev){ window.addEventListener(ev, unlock, { capture:true, passive:true }); });
+    }
+    if(p && p.then){ p.then(sync).catch(armFirstGesture); } else { sync(); }
   })();
 
   // simple lists
