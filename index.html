@@ -78,8 +78,7 @@ const CONFIG = {
   work: {
     title: "Our teams",
     sub: "A dedicated team for every kind of video.",
-    cardHeight: 420,                            // height of every card in pixels
-    cardShape: "auto",                          // "auto" = detect each video's ratio. Or force one: "9 / 16", "16 / 9", "1 / 1", "4 / 5"
+    cardShape: "9 / 16",                        // shape of EVERY card (videos are cropped to fit). Try "1 / 1" or "4 / 5". Clicking a card still plays the video in its own real shape.
     /* One card per team. Names and taglines below are TEMPORARY - rename them freely.
        name    - team name shown on the card
        tagline - one short line under the name
@@ -779,6 +778,16 @@ const CONFIG = {
     border-style:solid; border-width:6px 0 6px 10px;
     border-color:transparent transparent transparent var(--cream);
   }
+  /* uniform team cards: same shape, even grid */
+  .clip-grid{ justify-content:center; gap:18px; }
+  .clip{ width:calc((100% - 54px) / 4); height:auto; aspect-ratio:var(--shape, 9 / 16); flex:0 0 auto; }
+  @media (max-width:900px){ .clip{ width:calc((100% - 18px) / 2); } }
+  @media (max-width:520px){
+    .clip{ padding:12px; }
+    .clip h3{ font-size:18px; }
+    .clip p{ font-size:12px; }
+    .team-cta{ padding:7px 12px; font-size:12px; }
+  }
   .team-cta{
     margin-top:12px; align-self:flex-start;
     background:var(--marigold); color:var(--ink);
@@ -1129,7 +1138,7 @@ const CONFIG = {
       var v = document.createElement('video');
       v.className = 'clip-video'; v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'metadata';
       var gotVideoRatio = false;
-      var setShape = function(w, h){ if(w && h){ card.dataset.ratio = w / h; if(!forced) card.style.setProperty('--shape', w + ' / ' + h); } };
+      var setShape = function(w, h){ if(w && h){ card.dataset.ratio = w / h; } };
       if(t.poster){
         v.poster = t.poster;
         var pi = new Image();
