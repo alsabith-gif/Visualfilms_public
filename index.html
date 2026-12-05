@@ -38,7 +38,8 @@ const CONFIG = {
 
   /* ---------- MENU + BUTTON LABELS ---------- */
   nav: [
-    { label: "Work",     href: "#work" },
+    { label: "Teams",    href: "#work" },
+    { label: "Weekly",   href: "#weekly" },
     { label: "Services", href: "#services" },
     { label: "Case study", href: "#case-studies" },
     { label: "Process",  href: "#process" },
@@ -75,22 +76,40 @@ const CONFIG = {
        shape     - optional. Only if you want to force this one card's ratio, e.g. "16 / 9"
        note      - optional short line under the title                            */
   work: {
-    title: "The work",
-    sub: "Shot and cut by Visualfilms.",
-    cardHeight: 420,                            // height of every card in pixels (widths adjust to each video's ratio)
-    cardShape: "auto",                          // "auto" = detect each video's ratio. Or force one for all: "9 / 16", "16 / 9", "1 / 1", "4 / 5"
-    categories: [
-      { id: "onam",    label: "Onam" },
-      { id: "wedding", label: "Wedding" },
-      { id: "shop",    label: "Shop" },
-      { id: "events",  label: "Events" }
-    ],
-    clips: [
-      { title: "Onam reel", category: "onam",    video: "media/onam.mp4",   poster: "media/onamphoto.PNG", duration: "", note: "" },
-      { title: "Travel Reel",    category: "Trip", video: "media/Trip.mp4", poster: "media/Tripphoto.PNG", duration: "", note: "" },
-      { title: "Event reel",    category: "events",  video: "media/Freshers1.mp4",    poster: "media/Freshers1photo.PNG", duration: "", note: "" },
-      { title: "Product launch",   category: "shop",    video: "media/food.mp4",   poster: "media/foodphoto.PNG", duration: "", note: "" }
+    title: "Our teams",
+    sub: "A dedicated team for every kind of video.",
+    cardHeight: 420,                            // height of every card in pixels
+    cardShape: "auto",                          // "auto" = detect each video's ratio. Or force one: "9 / 16", "16 / 9", "1 / 1", "4 / 5"
+    /* One card per team. Names and taglines below are TEMPORARY - rename them freely.
+       name    - team name shown on the card
+       tagline - one short line under the name
+       video   - mp4 in the media folder. Leave "" and the card shows "Video coming soon"
+       poster  - optional thumbnail in media/
+       message - WhatsApp message the card's button pre-fills                                  */
+    teams: [
+      { name: "Wedding Films Team",   tagline: "Your big day, told like a movie.",              video: "",                 poster: "",                          message: "Hi Visualfilms, I'm interested in a wedding film" },
+      { name: "Birthday Team",        tagline: "Parties and milestones, captured.",             video: "",                 poster: "",                          message: "Hi Visualfilms, I'd like a birthday video" },
+      { name: "Product Team",         tagline: "Visuals that make people want to pick it up.",  video: "media/food.mp4",   poster: "media/foodphoto.PNG",       message: "Hi Visualfilms, I'd like a product video" },
+      { name: "Shop Content Team",    tagline: "Weekly reels for gyms, car studios and shops.", video: "",                 poster: "",                          message: "Hi Visualfilms, I'd like weekly content for my shop" },
+      { name: "Events Team",          tagline: "Fests, launches and functions, covered.",       video: "media/Freshers1.mp4", poster: "media/Freshers1photo.PNG", message: "Hi Visualfilms, I'd like to cover an event" },
+      { name: "Onam & Festival Team", tagline: "The festival spirit, in motion.",               video: "media/onam.mp4",   poster: "media/onamphoto.PNG",       message: "Hi Visualfilms, I'd like an Onam / festival video" },
+      { name: "Travel Team",          tagline: "Trips and places, cut to a story.",             video: "media/Trip.mp4",   poster: "media/Tripphoto.PNG",       message: "Hi Visualfilms, I'd like a travel video" }
     ]
+  },
+
+  /* ---------- WEEKLY CONTENT FOR SHOPS ---------- */
+  weekly: {
+    title: "Weekly content for shops",
+    sub: "A steady stream of reels for your business.",
+    text: "Gyms, car customisation studios and local shops: we shoot and edit fresh reels every week, so your page never goes quiet. Need something specific? We'll shoot it for your need.",
+    points: [
+      { title: "Gyms",              text: "Workouts, transformations, member stories and offers." },
+      { title: "Car customisation", text: "Builds, wraps, detailing and delivery moments." },
+      { title: "Any shop",          text: "Launches, new arrivals, behind the scenes and offers." }
+    ],
+    ctaText: "Running a gym, car studio or shop?",
+    cta: "Get a weekly plan",
+    message: "Hi Visualfilms, I'd like a weekly content plan for my shop"
   },
 
   /* ---------- SERVICES (Our services) ----------
@@ -760,6 +779,17 @@ const CONFIG = {
     border-style:solid; border-width:6px 0 6px 10px;
     border-color:transparent transparent transparent var(--cream);
   }
+  .team-cta{
+    margin-top:12px; align-self:flex-start;
+    background:var(--marigold); color:var(--ink);
+    padding:8px 14px; border-radius:999px;
+    font-size:13px; font-weight:600; text-decoration:none;
+    transition:background 0.15s ease;
+  }
+  .team-cta:hover{ background:var(--gold); }
+  .clip .soon{ display:block; }
+  .weekly-text{ max-width:62ch; color:var(--cream-dim); margin:0 0 32px; font-size:16px; }
+  #weekly .case-cta{ margin-top:40px; }
   .lightbox{
     position:fixed; inset:0; z-index:1000;
     background:rgba(10,8,6,0.94);
@@ -791,6 +821,7 @@ const CONFIG = {
   <span class="brandmark" data-cfg="brand.railText"></span>
   <span class="tc" data-tc="00:00:00">00:00:00</span>
   <span class="tc" data-tc="00:00:15">00:00:15</span>
+  <span class="tc" data-tc="00:00:24">00:00:24</span>
   <span class="tc" data-tc="00:00:32">00:00:32</span>
   <span class="tc" data-tc="00:00:40">00:00:40</span>
   <span class="tc" data-tc="00:00:48">00:00:48</span>
@@ -842,8 +873,19 @@ const CONFIG = {
   <section id="work">
     <div class="wrap">
       <div class="sec-head"><h2 data-cfg="work.title"></h2><p data-cfg="work.sub"></p></div>
-      <div class="filter-tabs" id="filterTabs" role="group" aria-label="Filter work by category"></div>
       <div class="clip-grid" id="clipGrid"></div>
+    </div>
+  </section>
+
+  <section id="weekly">
+    <div class="wrap">
+      <div class="sec-head"><h2 data-cfg="weekly.title"></h2><p data-cfg="weekly.sub"></p></div>
+      <p class="weekly-text" data-cfg="weekly.text"></p>
+      <div class="values" id="weeklyList"></div>
+      <div class="case-cta">
+        <p data-cfg="weekly.ctaText"></p>
+        <a class="btn-primary" id="weeklyCta" target="_blank" rel="noopener" data-cfg="weekly.cta"></a>
+      </div>
     </div>
   </section>
 
@@ -902,7 +944,8 @@ const CONFIG = {
     <div class="foot-row">
       <span style="display:flex;align-items:center;gap:14px"><img class="foot-logo" src="media/logo-white.png" alt="Visualfilms"><span data-cfg="brand.footerLeft"></span></span>
       <div class="foot-links">
-        <a href="#work">Work</a>
+        <a href="#work">Teams</a>
+        <a href="#weekly">Weekly</a>
         <a href="#services">Services</a>
         <a href="#case-studies">Case study</a>
         <a data-wa-plain target="_blank" rel="noopener">WhatsApp</a>
@@ -1049,7 +1092,6 @@ const CONFIG = {
   var grid = $('#clipGrid');
   grid.style.setProperty('--card-h', (C.work.cardHeight || 420) + 'px');
   var defaultShape = C.work.cardShape || 'auto';
-  var labels = {}; C.work.categories.forEach(function(c){ labels[c.id] = c.label; });
   var lb = $('#lightbox'), lbVideo = $('#lightboxVideo'), lbTitle = $('#lightboxTitle');
 
   function setLbRatio(r){ if(r && isFinite(r)) lbVideo.style.setProperty('--r', r); }
@@ -1075,51 +1117,67 @@ const CONFIG = {
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && lb.classList.contains('open')) closeLightbox(); });
 
   var grads = ['#7A1F2B,#E8760F','#2A2015,#5C7A4F','#8A1F2B,#D8A94E','#1E1710,#E8760F'];
-  C.work.clips.forEach(function(clip, i){
+  C.work.teams.forEach(function(t, i){
     var card = make('div','clip');
-    card.dataset.category = clip.category;
-    var forced = clip.shape || (defaultShape !== 'auto' ? defaultShape : '');
+    var forced = t.shape || (defaultShape !== 'auto' ? defaultShape : '');
     card.style.setProperty('--shape', forced || '9 / 16');
     card.style.setProperty('--bg-grad', 'linear-gradient(160deg,' + grads[i % grads.length] + ')');
-    var dur = make('span','dur', clip.duration || '');
-    if(!clip.duration) dur.style.display = 'none';
+    var dur = make('span','dur', '');
+    dur.style.display = 'none';
 
-    if(clip.video){
+    if(t.video){
       var v = document.createElement('video');
       v.className = 'clip-video'; v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'metadata';
       var gotVideoRatio = false;
-      function setShape(w, h){ if(w && h){ card.dataset.ratio = w / h; if(!forced) card.style.setProperty('--shape', w + ' / ' + h); } }
-      if(clip.poster){
-        v.poster = clip.poster;                // thumbnail you uploaded
-        var pi = new Image();                  // use its ratio straight away, before the video loads
+      var setShape = function(w, h){ if(w && h){ card.dataset.ratio = w / h; if(!forced) card.style.setProperty('--shape', w + ' / ' + h); } };
+      if(t.poster){
+        v.poster = t.poster;
+        var pi = new Image();
         pi.onload = function(){ if(!gotVideoRatio) setShape(pi.naturalWidth, pi.naturalHeight); };
-        pi.src = encodeURI(clip.poster);
+        pi.src = encodeURI(t.poster);
       }
-      v.src = encodeURI(clip.video) + (clip.poster ? '' : '#t=0.1');
+      v.src = encodeURI(t.video) + (t.poster ? '' : '#t=0.1');
       v.addEventListener('loadedmetadata', function(){
         gotVideoRatio = true;
-        setShape(v.videoWidth, v.videoHeight); // the real video ratio always wins
+        setShape(v.videoWidth, v.videoHeight);
         card.classList.add('playable'); card.tabIndex = 0; card.setAttribute('role','button');
-        card.setAttribute('aria-label','Play ' + clip.title);
-        if(!clip.duration && isFinite(v.duration)){ dur.textContent = fmt(v.duration); dur.style.display = ''; }
+        card.setAttribute('aria-label','Play ' + t.name);
+        if(isFinite(v.duration)){ dur.textContent = fmt(v.duration); dur.style.display = ''; }
       });
-      v.addEventListener('error', function(){ v.remove(); });
+      v.addEventListener('error', function(){ v.remove(); dur.textContent = 'Video coming soon'; dur.style.display = ''; });
       card.addEventListener('mouseenter', function(){ if(card.classList.contains('playable')) v.play().catch(function(){}); });
-      card.addEventListener('mouseleave', function(){ v.pause(); if(clip.poster){ v.load(); } else { v.currentTime = 0.1; } });
+      card.addEventListener('mouseleave', function(){ v.pause(); if(t.poster){ v.load(); } else { v.currentTime = 0.1; } });
       card.appendChild(v);
+    } else {
+      dur.textContent = 'Video coming soon'; dur.style.display = '';
     }
     card.appendChild(make('div','shade'));
     card.appendChild(make('span','play'));
     card.appendChild(dur);
-    card.appendChild(make('span','cat', labels[clip.category] || clip.category));
-    card.appendChild(make('h3', null, clip.title));
-    if(clip.note) card.appendChild(make('p', null, clip.note));
+    card.appendChild(make('span','cat', 'Team ' + pad(i+1)));
+    card.appendChild(make('h3', null, t.name));
+    if(t.tagline) card.appendChild(make('p', null, t.tagline));
+    var cta = make('a','team-cta','Talk to this team');
+    cta.target = '_blank'; cta.rel = 'noopener';
+    cta.href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(t.message || C.whatsapp.message);
+    cta.addEventListener('click', function(e){ e.stopPropagation(); });
+    cta.addEventListener('keydown', function(e){ e.stopPropagation(); });
+    card.appendChild(cta);
 
-    function activate(){ if(card.classList.contains('playable')) openLightbox(clip, parseFloat(card.dataset.ratio)); }
+    function activate(){ if(card.classList.contains('playable')) openLightbox({ title: t.name, video: t.video, poster: t.poster }, parseFloat(card.dataset.ratio)); }
     card.addEventListener('click', activate);
     card.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); activate(); } });
     grid.appendChild(card);
   });
+
+  // weekly plans for shops
+  C.weekly.points.forEach(function(it){
+    var d = make('div','value');
+    d.appendChild(make('h3', null, it.title));
+    d.appendChild(make('p', null, it.text));
+    $('#weeklyList').appendChild(d);
+  });
+  $('#weeklyCta').href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(C.weekly.message || C.whatsapp.message);
 
   // case studies
   C.caseStudies.items.forEach(function(cs){
@@ -1174,23 +1232,9 @@ const CONFIG = {
   });
   $('#caseCta').href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(C.caseStudies.ctaMessage || C.whatsapp.message);
 
-  var tabs = $('#filterTabs');
-  [{id:'all', label:'All'}].concat(C.work.categories).forEach(function(cat, i){
-    var b = make('button', i === 0 ? 'active' : '', cat.label);
-    b.type = 'button'; b.dataset.filter = cat.id; b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
-    b.addEventListener('click', function(){
-      $$('button', tabs).forEach(function(x){ x.classList.remove('active'); x.setAttribute('aria-pressed','false'); });
-      b.classList.add('active'); b.setAttribute('aria-pressed','true');
-      $$('.clip', grid).forEach(function(c){
-        c.style.display = (cat.id === 'all' || c.dataset.category === cat.id) ? '' : 'none';
-      });
-    });
-    tabs.appendChild(b);
-  });
-
   // left-rail timecode highlight
   var tcs = $$('.rail .tc');
-  var secs = ['top','work','services','case-studies','process','why'].map(function(id){ return document.getElementById(id); });
+  var secs = ['top','work','weekly','services','case-studies','process','why'].map(function(id){ return document.getElementById(id); });
   var io = new IntersectionObserver(function(entries){
     entries.forEach(function(en){
       if(en.isIntersecting){
