@@ -82,17 +82,33 @@ const CONFIG = {
     /* One card per team. Names and taglines below are TEMPORARY - rename them freely.
        name    - team name shown on the card
        tagline - one short line under the name
-       video   - mp4 in the media folder. Leave "" and the card shows "Video coming soon"
-       poster  - optional thumbnail in media/
-       message - WhatsApp message the card's button pre-fills                                  */
+       videos  - the team's videos (2-4 is ideal). Each one: { video: "media/file.mp4", poster: "media/thumb.png" }
+                 The FIRST one is the card's cover. Clicking opens all of them with next / previous arrows.
+                 poster is optional. Leave videos: [] and the card shows "Video coming soon".
+       message - WhatsApp message the card's button pre-fills
+       To add another video: copy one { video: ..., poster: ... } entry and add a comma.          */
     teams: [
-      { name: "Wedding Films Team",   tagline: "Your big day, told like a movie.",              video: "",                 poster: "",                          message: "Hi Visualfilms, I'm interested in a wedding film" },
-      { name: "Birthday Team",        tagline: "Parties and milestones, captured.",             video: "",                 poster: "",                          message: "Hi Visualfilms, I'd like a birthday video" },
-      { name: "Product Team",         tagline: "Visuals that make people want to pick it up.",  video: "media/food.mp4",   poster: "media/foodphoto.PNG",       message: "Hi Visualfilms, I'd like a product video" },
-      { name: "Shop Content Team",    tagline: "Weekly reels for gyms, car studios and shops.", video: "",                 poster: "",                          message: "Hi Visualfilms, I'd like weekly content for my shop" },
-      { name: "Events Team",          tagline: "Fests, launches and functions, covered.",       video: "media/Freshers1.mp4", poster: "media/Freshers1photo.PNG", message: "Hi Visualfilms, I'd like to cover an event" },
-      { name: "Onam & Festival Team", tagline: "The festival spirit, in motion.",               video: "media/onam.mp4",   poster: "media/onamphoto.PNG",       message: "Hi Visualfilms, I'd like an Onam / festival video" },
-      { name: "Travel Team",          tagline: "Trips and places, cut to a story.",             video: "media/Trip.mp4",   poster: "media/Tripphoto.PNG",       message: "Hi Visualfilms, I'd like a travel video" }
+      { name: "Wedding Films Team",   tagline: "Your big day, told like a movie.",
+        videos: [],
+        message: "Hi Visualfilms, I'm interested in a wedding film" },
+      { name: "Birthday Team",        tagline: "Parties and milestones, captured.",
+        videos: [],
+        message: "Hi Visualfilms, I'd like a birthday video" },
+      { name: "Product Team",         tagline: "Visuals that make people want to pick it up.",
+        videos: [ { video: "media/food.mp4", poster: "media/foodphoto.PNG" } ],
+        message: "Hi Visualfilms, I'd like a product video" },
+      { name: "Shop Content Team",    tagline: "Weekly reels for gyms, car studios and shops.",
+        videos: [],
+        message: "Hi Visualfilms, I'd like weekly content for my shop" },
+      { name: "Events Team",          tagline: "Fests, launches and functions, covered.",
+        videos: [ { video: "media/Freshers1.mp4", poster: "media/Freshers1photo.PNG" } ],
+        message: "Hi Visualfilms, I'd like to cover an event" },
+      { name: "Onam & Festival Team", tagline: "The festival spirit, in motion.",
+        videos: [ { video: "media/onam.mp4", poster: "media/onamphoto.PNG" } ],
+        message: "Hi Visualfilms, I'd like an Onam / festival video" },
+      { name: "Travel Team",          tagline: "Trips and places, cut to a story.",
+        videos: [ { video: "media/Trip.mp4", poster: "media/Tripphoto.PNG" } ],
+        message: "Hi Visualfilms, I'd like a travel video" }
     ]
   },
 
@@ -819,6 +835,16 @@ const CONFIG = {
     width:40px; height:40px; border-radius:50%; font-size:22px; line-height:1; cursor:pointer;
   }
   .lightbox-close:hover{ border-color:var(--gold); }
+  .lightbox-nav{
+    position:absolute; top:50%; transform:translateY(-50%);
+    width:48px; height:48px; border-radius:50%;
+    background:rgba(21,17,13,0.7); border:1px solid var(--ink-3); color:var(--cream);
+    font-size:30px; line-height:1; cursor:pointer; display:none; z-index:2;
+  }
+  .lightbox-nav:hover{ border-color:var(--gold); color:var(--gold); }
+  .lightbox-nav.prev{ left:16px; } .lightbox-nav.next{ right:16px; }
+  .lightbox.multi .lightbox-nav{ display:block; }
+  @media (max-width:720px){ .lightbox-nav{ width:40px; height:40px; font-size:26px; top:auto; bottom:16px; transform:none; } .lightbox-nav.prev{ left:20px; } .lightbox-nav.next{ right:20px; } }
 </style>
 </head>
 <body>
@@ -967,7 +993,9 @@ const CONFIG = {
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Video player">
   <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close video">&times;</button>
+  <button class="lightbox-nav prev" id="lbPrev" type="button" aria-label="Previous video">&#8249;</button>
   <video id="lightboxVideo" controls playsinline preload="metadata"></video>
+  <button class="lightbox-nav next" id="lbNext" type="button" aria-label="Next video">&#8250;</button>
   <div class="lightbox-title" id="lightboxTitle"></div>
 </div>
 
@@ -1107,23 +1135,41 @@ const CONFIG = {
   lbVideo.addEventListener('loadedmetadata', function(){
     if(lbVideo.videoWidth && lbVideo.videoHeight) setLbRatio(lbVideo.videoWidth / lbVideo.videoHeight);
   });
+  var lbItems = [], lbIndex = 0, lbBase = '';
+  function showItem(i){
+    var n = lbItems.length;
+    lbIndex = (i + n) % n;
+    var it = lbItems[lbIndex];
+    if(it.poster) lbVideo.poster = it.poster; else lbVideo.removeAttribute('poster');
+    lbVideo.src = encodeURI(it.video);
+    lbTitle.textContent = lbBase + (n > 1 ? '  ·  ' + (lbIndex + 1) + ' / ' + n : '');
+    lbVideo.play().catch(function(){});
+  }
   function openLightbox(clip, ratio){
+    lbItems = clip.items && clip.items.length ? clip.items : [{ video: clip.video, poster: clip.poster }];
+    lbBase = clip.title;
     setLbRatio(ratio);                         // open at the card's ratio right away, then correct from the real video
-    if(clip.poster) lbVideo.poster = clip.poster; else lbVideo.removeAttribute('poster');
-    lbVideo.src = encodeURI(clip.video);
-    lbTitle.textContent = clip.title;
+    lb.classList.toggle('multi', lbItems.length > 1);
     lb.classList.add('open');
     document.body.style.overflow = 'hidden';
-    lbVideo.play().catch(function(){});
+    showItem(0);
   }
   function closeLightbox(){
     lbVideo.pause(); lbVideo.removeAttribute('src'); lbVideo.load();
     lb.classList.remove('open');
     document.body.style.overflow = '';
   }
+  $('#lbPrev').addEventListener('click', function(e){ e.stopPropagation(); showItem(lbIndex - 1); });
+  $('#lbNext').addEventListener('click', function(e){ e.stopPropagation(); showItem(lbIndex + 1); });
+  lbVideo.addEventListener('ended', function(){ if(lbItems.length > 1) showItem(lbIndex + 1); });
   $('#lightboxClose').addEventListener('click', closeLightbox);
   lb.addEventListener('click', function(e){ if(e.target === lb) closeLightbox(); });
-  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && lb.classList.contains('open')) closeLightbox(); });
+  document.addEventListener('keydown', function(e){
+    if(!lb.classList.contains('open')) return;
+    if(e.key === 'Escape') closeLightbox();
+    else if(e.key === 'ArrowRight' && lbItems.length > 1) showItem(lbIndex + 1);
+    else if(e.key === 'ArrowLeft' && lbItems.length > 1) showItem(lbIndex - 1);
+  });
 
   var grads = ['#7A1F2B,#E8760F','#2A2015,#5C7A4F','#8A1F2B,#D8A94E','#1E1710,#E8760F'];
   C.work.teams.forEach(function(t, i){
@@ -1134,18 +1180,21 @@ const CONFIG = {
     var dur = make('span','dur', '');
     dur.style.display = 'none';
 
-    if(t.video){
+    var items = (t.videos || []).map(function(x){ return typeof x === 'string' ? { video: x, poster: '' } : x; })
+      .filter(function(x){ return x && x.video; });
+    var first = items[0] || {};
+    if(first.video){
       var v = document.createElement('video');
       v.className = 'clip-video'; v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'metadata';
       var gotVideoRatio = false;
       var setShape = function(w, h){ if(w && h){ card.dataset.ratio = w / h; } };
-      if(t.poster){
-        v.poster = t.poster;
+      if(first.poster){
+        v.poster = first.poster;
         var pi = new Image();
         pi.onload = function(){ if(!gotVideoRatio) setShape(pi.naturalWidth, pi.naturalHeight); };
-        pi.src = encodeURI(t.poster);
+        pi.src = encodeURI(first.poster);
       }
-      v.src = encodeURI(t.video) + (t.poster ? '' : '#t=0.1');
+      v.src = encodeURI(first.video) + (first.poster ? '' : '#t=0.1');
       v.addEventListener('loadedmetadata', function(){
         gotVideoRatio = true;
         setShape(v.videoWidth, v.videoHeight);
@@ -1155,7 +1204,7 @@ const CONFIG = {
       });
       v.addEventListener('error', function(){ v.remove(); dur.textContent = 'Video coming soon'; dur.style.display = ''; });
       card.addEventListener('mouseenter', function(){ if(card.classList.contains('playable')) v.play().catch(function(){}); });
-      card.addEventListener('mouseleave', function(){ v.pause(); if(t.poster){ v.load(); } else { v.currentTime = 0.1; } });
+      card.addEventListener('mouseleave', function(){ v.pause(); if(first.poster){ v.load(); } else { v.currentTime = 0.1; } });
       card.appendChild(v);
     } else {
       dur.textContent = 'Video coming soon'; dur.style.display = '';
@@ -1163,7 +1212,7 @@ const CONFIG = {
     card.appendChild(make('div','shade'));
     card.appendChild(make('span','play'));
     card.appendChild(dur);
-    card.appendChild(make('span','cat', 'Team ' + pad(i+1)));
+    card.appendChild(make('span','cat', 'Team ' + pad(i+1) + (items.length > 1 ? '  ·  ' + items.length + ' videos' : '')));
     card.appendChild(make('h3', null, t.name));
     if(t.tagline) card.appendChild(make('p', null, t.tagline));
     var cta = make('a','team-cta','Talk to this team');
@@ -1173,7 +1222,7 @@ const CONFIG = {
     cta.addEventListener('keydown', function(e){ e.stopPropagation(); });
     card.appendChild(cta);
 
-    function activate(){ if(card.classList.contains('playable')) openLightbox({ title: t.name, video: t.video, poster: t.poster }, parseFloat(card.dataset.ratio)); }
+    function activate(){ if(card.classList.contains('playable')) openLightbox({ title: t.name, items: items }, parseFloat(card.dataset.ratio)); }
     card.addEventListener('click', activate);
     card.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); activate(); } });
     grid.appendChild(card);
